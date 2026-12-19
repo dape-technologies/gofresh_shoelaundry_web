@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/vue'
 import { useAuthStore } from '../stores/auth'
 import BrandLogo from '../components/BrandLogo.vue'
+import InstallAppButton from '../components/InstallAppButton.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -155,6 +156,7 @@ async function submit() {
             <span>{{ loading ? 'Signing in...' : 'Sign in' }}</span>
             <ArrowRightIcon v-if="!loading" :size="18" weight="bold" />
           </button>
+          <InstallAppButton class="button-secondary mt-3 w-full justify-center" />
         </form>
       </div>
     </section>

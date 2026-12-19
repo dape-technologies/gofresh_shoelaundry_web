@@ -8,6 +8,8 @@ import {
 } from '@phosphor-icons/vue'
 import { useAuthStore } from '../stores/auth'
 import BrandLogo from './BrandLogo.vue'
+import InstallAppButton from './InstallAppButton.vue'
+import { connection } from '../services/offline'
 import OrderDeleteControl from './OrderDeleteControl.vue'
 
 const auth = useAuthStore()
@@ -110,6 +112,7 @@ async function logout() {
       </nav>
 
       <div class="mt-auto border-t border-line pt-5">
+        <InstallAppButton class="nav-link mb-2 w-full" />
         <div class="rounded-lg bg-sky-soft px-3 py-3"><p class="text-sm font-bold text-navy">{{ auth.user?.name }}</p><p class="mt-0.5 text-xs font-semibold capitalize text-muted">{{ auth.isAdmin ? 'Owner' : 'Attendant' }} access</p></div>
         <button class="nav-link mt-2 w-full" type="button" :disabled="signingOut" @click="logout"><SignOutIcon :size="20" weight="bold" /> {{ signingOut ? 'Signing out…' : 'Sign out' }}</button>
       </div>
@@ -132,6 +135,7 @@ async function logout() {
               <RouterLink to="/orders/new" class="button-primary mt-4 w-full justify-center" @click="closeMenu()"><PlusIcon :size="18" weight="bold" /> New intake</RouterLink>
             </nav>
             <div class="mt-auto pt-6">
+              <InstallAppButton class="nav-link mb-2 w-full" />
               <div class="mb-2 rounded-lg bg-sky-soft px-3 py-3"><p class="text-sm font-bold text-navy">{{ auth.user?.name }}</p><p class="mt-0.5 text-xs font-semibold capitalize text-muted">{{ auth.isAdmin ? 'Owner' : 'Attendant' }} access</p></div>
               <button class="nav-link w-full" type="button" :disabled="signingOut" @click="logout"><SignOutIcon :size="20" /> {{ signingOut ? 'Signing out…' : 'Sign out' }}</button>
             </div>
@@ -141,7 +145,7 @@ async function logout() {
     </Teleport>
 
     <main id="main-content" class="shell-main xl:pl-68"><div class="shell-content mx-auto w-full max-w-[1440px] p-4 pb-12 sm:p-6 xl:p-9"><slot /></div></main>
-    <OrderDeleteControl v-if="auth.isAdmin && route.params.id && route.path.startsWith('/orders/')" :order-id="route.params.id" />
+    <OrderDeleteControl v-if="auth.isAdmin && !connection.offline && !connection.pending && route.params.id && route.path.startsWith('/orders/')" :order-id="route.params.id" />
   </div>
 </template>
 

@@ -4,8 +4,17 @@ import './style.css'
 import App from './App.vue'
 import router from './router'
 import { useAuthStore } from './stores/auth'
+import { listenForInstall } from './lib/install'
+import { monitorConnection } from './services/offline'
 
+monitorConnection()
+const stopListening = listenForInstall()
+if (import.meta.hot) import.meta.hot.dispose(stopListening)
 const pinia = createPinia()
+
+window.addEventListener('storage', event => {
+  if (event.key === 'go-fresh:signed-out' && event.newValue) window.dispatchEvent(new Event('auth:expired'))
+})
 
 window.addEventListener('auth:expired', async () => {
   const auth = useAuthStore(pinia)

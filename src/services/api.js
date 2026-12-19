@@ -1,11 +1,13 @@
 import axios from 'axios'
+import { withOffline } from './offline'
 
-export const api = axios.create({
+const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   withCredentials: true,
   withXSRFToken: true,
   headers: { Accept: 'application/json' },
 })
+export const api = withOffline(http)
 const sessionClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   withCredentials: true,
@@ -60,7 +62,7 @@ export function clearSessionState() {
 
 export async function keepSessionAlive(force = false, notifyOnFailure = true) {
   if (!force && sessionVerifiedAt && Date.now() - sessionVerifiedAt < sessionVerificationInterval) return
-  if (!sessionRequest) sessionRequest = sessionClient.get('/me')
+  if (!sessionRequest) sessionRequest = sessionClient.get('/me', { timeout: 7000 })
 
   try {
     const { data } = await sessionRequest
@@ -85,7 +87,7 @@ export async function initializeCsrf(force = false) {
   if (!force && csrfReadyAt && Date.now() - csrfReadyAt < csrfRefreshInterval) return
 
   if (!csrfRequest) {
-    csrfRequest = axios.get(csrfUrl, { withCredentials: true })
+    csrfRequest = axios.get(csrfUrl, { withCredentials: true, timeout: 7000 })
   }
 
   try {
@@ -101,7 +103,7 @@ export async function initializeCsrf(force = false) {
 
 const mutatingMethods = new Set(['post', 'put', 'patch', 'delete'])
 
-api.interceptors.request.use(async (config) => {
+http.interceptors.request.use(async (config) => {
   const mutating = mutatingMethods.has(config.method?.toLowerCase())
   if (mutating) {
     await initializeCsrf()
@@ -110,7 +112,7 @@ api.interceptors.request.use(async (config) => {
   return config
 })
 
-api.interceptors.response.use((response) => {
+http.interceptors.response.use((response) => {
   if (!String(response.config?.url || '').endsWith('/health')) sessionVerifiedAt = Date.now()
   return response
 }, async (error) => {
@@ -121,7 +123,7 @@ api.interceptors.response.use((response) => {
     config._csrfRetried = true
     await initializeCsrf(true)
     attachXsrfToken(config)
-    return api.request(config)
+    return http.request(config)
   }
 
   const endpoint = String(config?.url || '').split('?')[0]
@@ -131,7 +133,7 @@ api.interceptors.response.use((response) => {
       await keepSessionAlive(true, false)
       await initializeCsrf(true)
       attachXsrfToken(config)
-      return api.request(config)
+      return http.request(config)
     } catch {
       notifyAuthExpired()
     }
@@ -143,6 +145,7 @@ api.interceptors.response.use((response) => {
 })
 
 export function validationErrors(error) {
+  if (error.name === 'QuotaExceededError') return { form: ['Device storage is full. This change was not saved.'] }
   if (error.response?.data?.errors) return error.response.data.errors
   if (error.response?.status === 401) return { form: ['Your session expired. Sign in again to continue.'] }
   if (error.response?.status === 419) return { form: ['The secure form token could not be refreshed. Please try again.'] }

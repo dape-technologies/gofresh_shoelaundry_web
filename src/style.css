@@ -140,6 +140,11 @@
 }
 
 @media screen {
+  body:has(.sync-status) { padding-bottom: 4rem; }
+  .sync-status { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 96vw; }
+  .sync-status:not(:disabled):active { transform: translateX(-50%); }
+  body:has(.sync-status) .shell-sidebar { padding-bottom: 4rem; }
+  html:has(.sync-status) { scroll-padding-bottom: 4rem; }
   .shell-sidebar { overflow-y: auto; }
   .shell-content { overflow-wrap: anywhere; }
   .field, .field input, .app-field-control, .search-box input, .form-section { min-width: 0; }

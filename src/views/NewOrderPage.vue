@@ -84,7 +84,7 @@ async function selectClient(client) {
 
 async function createClient() {
   if (!clientIntake.tag_id) { errors.value = { tags: ['Select a physical tag before continuing.'] }; return }
-  if (!navigator.onLine) { errors.value = { connection: ['A connection is required to register a client.'] }; return }
+
   creatingClient.value = true
   errors.value = {}
   const payload = new FormData()
@@ -121,7 +121,7 @@ function selectNew() {
 }
 
 async function submit() {
-  if (!navigator.onLine) { errors.value = { connection: ['A connection is required to save an intake.'] }; return }
+
   if (!selectedSession.value) return
   loading.value = true
   errors.value = {}

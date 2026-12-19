@@ -25,7 +25,7 @@ async function loadClient(page = 1) {
 }
 onMounted(loadClient)
 async function saveClient() {
-  if (!navigator.onLine) { formError.value = 'A connection is required to update this client.'; return }
+
   saving.value = true; formError.value = ''
   try { const { data } = await api.patch(`/clients/${client.value.id}`, form); Object.assign(client.value, data); editing.value = false }
   catch (requestError) { formError.value = requestError.response?.data?.message || 'Client details could not be updated.' }
@@ -37,7 +37,7 @@ function startShoeEdit(shoe) {
   Object.assign(shoeForm, { shoe_type: shoe.shoe_type, brand: shoe.brand || '', model: shoe.model || '', color: shoe.color || '', size: shoe.size || '' })
 }
 async function saveShoe() {
-  if (!navigator.onLine) { formError.value = 'A connection is required to update footwear.'; return }
+
   saving.value = true; formError.value = ''
   const payload = new FormData()
   Object.entries(shoeForm).forEach(([key, value]) => payload.append(key, value))

@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { connection } from '../services/offline'
 import { useRoute } from 'vue-router'
 import { PhArrowLeft as ArrowIcon, PhPrinter as PrinterIcon } from '@phosphor-icons/vue'
 import ThermalReceipt from '../components/ThermalReceipt.vue'
@@ -14,10 +15,13 @@ const error = ref('')
 const format = ref('thermal')
 const printReceipt = () => window.print()
 
-onMounted(async () => {
+async function loadReceipt() {
+  error.value = ''
   try { order.value = (await api.get(`/orders/${route.params.id}`)).data }
   catch { error.value = 'This receipt could not be loaded.' }
-})
+}
+onMounted(loadReceipt)
+watch(() => connection.revision, loadReceipt)
 </script>
 
 <template>
@@ -34,6 +38,7 @@ onMounted(async () => {
     <div v-if="error" class="alert-error mx-auto max-w-3xl">{{ error }}</div>
     <ThermalReceipt v-else-if="order && format === 'thermal'" :order="order" />
     <article v-else-if="order" class="receipt mx-auto max-w-3xl bg-white p-7 shadow-sm sm:p-10">
+      <p v-if="order.pending_sync" class="mb-3 font-bold">Saved on device · Pending sync</p>
       <header class="flex items-start justify-between gap-6 border-b-2 border-navy pb-6"><div><BrandLogo show-name /><p class="mt-5 text-xs font-bold tracking-[.15em] text-sky-deep">SERVICE RECEIPT</p><h1 class="mt-1 text-2xl font-bold text-navy">{{ order.reference }}</h1></div><div class="text-right"><StatusBadge :status="order.status" /><p class="mt-3 text-sm text-muted">{{ dateTime(order.received_at) }}</p></div></header>
 
       <section class="mt-7 grid gap-6 sm:grid-cols-2"><div><p class="receipt-label">Client</p><strong class="mt-1 block text-lg text-navy">{{ order.client_name }}</strong><p class="mt-1 text-sm text-muted">{{ order.notification_phone }}</p><p class="text-sm text-muted">{{ order.notification_email }}</p></div><div class="sm:text-right"><p class="receipt-label">Received by</p><strong class="mt-1 block text-navy">{{ order.creator.name }}</strong><p class="mt-1 text-sm text-muted">Expected completion: {{ dateTime(order.due_at) }}</p></div></section>

@@ -360,7 +360,7 @@ onBeforeUnmount(() => window.clearTimeout(noticeTimer))
         </template>
         <template v-else>
           <h2 id="ready-dialog-title" class="mt-4 text-xl font-bold text-navy">Mark as ready?</h2>
-          <p class="mt-2 text-sm leading-6 text-muted">The client will receive a pickup email for {{ pendingMove.session.shoe.reference }}.</p>
+          <p class="mt-2 text-sm leading-6 text-muted">The pickup email for {{ pendingMove.session.shoe.reference }} will be queued when the server saves this update.</p>
         </template>
         <div class="mt-6 grid grid-cols-2 gap-3">
           <button type="button" class="button-secondary justify-center" :disabled="busySession" @click="cancelReady">Back</button>

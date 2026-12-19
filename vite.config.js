@@ -20,6 +20,8 @@ export default defineConfig({
       scope: '/',
       start_url: '/',
       icons: [
+        { src: '/go-fresh-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/go-fresh-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
         { src: '/pwa-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         { src: '/pwa-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
       ],

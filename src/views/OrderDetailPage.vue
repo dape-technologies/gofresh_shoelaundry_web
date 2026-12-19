@@ -6,6 +6,7 @@ import AppShell from '../components/AppShell.vue'
 import AppSelect from '../components/AppSelect.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { api, validationErrors } from '../services/api'
+import { connection } from '../services/offline'
 import { dateTime, money, statusLabel } from '../lib/format'
 
 const route = useRoute()
@@ -51,7 +52,7 @@ async function loadOrder() {
 }
 
 async function updateStatus(session) {
-  if (!navigator.onLine) { formErrors.value = { status: ['A connection is required to update care progress.'] }; return }
+
   busySession.value = session.id
   formErrors.value = {}
   try {
@@ -65,14 +66,17 @@ async function updateStatus(session) {
 }
 
 async function resend(session) {
-  if (!navigator.onLine) return
+  if (connection.offline || connection.pending) {
+    formErrors.value = { status: ['Reconnect and finish syncing before resending an email.'] }
+    return
+  }
   resending.value = session.id
   try { await api.post(`/cleaning-sessions/${session.id}/notifications`); await loadOrder() }
   finally { resending.value = null }
 }
 
 async function addPayment() {
-  if (!navigator.onLine) { formErrors.value = { amount: ['A connection is required to record a payment.'] }; return }
+
   savingPayment.value = true
   formErrors.value = {}
   try {

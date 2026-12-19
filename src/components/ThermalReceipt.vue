@@ -10,6 +10,7 @@ defineProps({ order: { type: Object, required: true } })
       <h1>GO FRESH SHOE LAUNDRY</h1>
       <p>Service receipt</p>
       <strong>{{ order.reference }}</strong>
+      <p v-if="order.pending_sync">Saved on device · Pending sync</p>
     </header>
     <section>
       <p>Received: {{ dateTime(order.received_at) }}</p>
