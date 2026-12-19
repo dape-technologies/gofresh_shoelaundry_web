@@ -26,6 +26,7 @@ const navigation = [
 ]
 
 function updateMobileViewport() {
+  if (menuOpen.value && window.matchMedia('(min-width: 80rem)').matches) closeMenu()
   const viewport = window.visualViewport
   Object.assign(mobileViewportStyle, {
     left: `${viewport?.offsetLeft || 0}px`,
@@ -94,7 +95,7 @@ async function logout() {
 
 <template>
   <div class="min-h-[100dvh] bg-canvas text-ink">
-    <aside class="shell-sidebar fixed inset-y-0 left-0 z-30 hidden w-68 border-r border-line bg-white px-4 py-5 lg:flex lg:flex-col">
+    <aside class="shell-sidebar fixed inset-y-0 left-0 z-30 hidden w-68 border-r border-line bg-white px-4 py-5 xl:flex xl:flex-col">
       <RouterLink to="/dashboard" class="mb-9 flex items-center gap-3 rounded-lg px-2 py-1">
         <BrandLogo show-name />
       </RouterLink>
@@ -114,14 +115,14 @@ async function logout() {
       </div>
     </aside>
 
-    <header class="shell-mobile-header sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur lg:hidden">
+    <header class="shell-mobile-header sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur xl:hidden">
       <RouterLink to="/dashboard" aria-label="Go Fresh operations dashboard"><BrandLogo size="sm" show-name /></RouterLink>
       <button ref="menuTrigger" class="icon-button" type="button" aria-label="Open navigation" aria-controls="mobile-navigation" :aria-expanded="menuOpen" @click="openMenu"><ListIcon :size="24" /></button>
     </header>
 
     <Teleport to="body">
       <Transition name="mobile-menu">
-        <div v-if="menuOpen" class="mobile-nav-overlay fixed z-40 overflow-hidden bg-navy/35 backdrop-blur-sm lg:hidden" :style="mobileViewportStyle" @click.self="closeMenu({ restoreFocus: true })">
+        <div v-if="menuOpen" class="mobile-nav-overlay fixed z-40 overflow-hidden bg-navy/35 backdrop-blur-sm xl:hidden" :style="mobileViewportStyle" @click.self="closeMenu({ restoreFocus: true })">
           <aside id="mobile-navigation" class="mobile-nav-drawer ml-auto flex h-full max-h-full w-[min(19rem,100%)] flex-col overflow-y-auto bg-white p-5 shadow-2xl" role="dialog" aria-modal="true" aria-label="Workspace navigation">
             <button ref="menuClose" class="icon-button ml-auto shrink-0" type="button" aria-label="Close navigation" @click="closeMenu({ restoreFocus: true })"><XIcon :size="22" /></button>
             <nav class="mt-6 space-y-1">
@@ -139,7 +140,7 @@ async function logout() {
       </Transition>
     </Teleport>
 
-    <main id="main-content" class="shell-main lg:pl-68"><div class="shell-content mx-auto w-full max-w-[1440px] p-4 pb-12 sm:p-6 lg:p-9"><slot /></div></main>
+    <main id="main-content" class="shell-main xl:pl-68"><div class="shell-content mx-auto w-full max-w-[1440px] p-4 pb-12 sm:p-6 xl:p-9"><slot /></div></main>
     <OrderDeleteControl v-if="auth.isAdmin && route.params.id && route.path.startsWith('/orders/')" :order-id="route.params.id" />
   </div>
 </template>

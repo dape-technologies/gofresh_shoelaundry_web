@@ -73,7 +73,7 @@ onMounted(loadClients)
 
     <div v-if="error" class="alert-error mt-6">{{ error }}</div>
     <div v-else-if="loading" class="mt-6 space-y-3"><div v-for="index in 6" :key="index" class="skeleton h-18"></div></div>
-    <section v-else-if="footwearRows.length" class="data-panel mt-6 overflow-x-auto">
+    <section v-else-if="footwearRows.length" class="client-results data-panel mt-6 overflow-x-auto">
       <table class="data-table min-w-[920px]">
         <thead><tr><th>Footwear</th><th>Owner</th><th>Contact</th><th>Last service</th><th>Services</th><th><span class="sr-only">Open owner record</span></th></tr></thead>
         <tbody>

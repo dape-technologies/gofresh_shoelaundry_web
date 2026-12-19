@@ -88,14 +88,14 @@ onMounted(loadOrders)
     <div v-if="error" class="alert-error mt-6">{{ error }}</div>
     <div v-else-if="loading" class="mt-6 space-y-3"><div v-for="index in 5" :key="index" class="skeleton h-18"></div></div>
     <template v-else-if="orders.length">
-    <section class="mt-5 grid gap-2 md:hidden" aria-label="Service orders">
+    <section class="mt-5 grid gap-3 sm:grid-cols-2 lg:hidden" aria-label="Service orders">
       <RouterLink v-for="order in orders" :key="order.id" :to="`/orders/${order.id}`" class="rounded-xl border border-line bg-white p-4 shadow-[0_8px_24px_rgba(29,79,111,0.04)] active:bg-sky-soft">
         <div class="flex items-center justify-between gap-3"><strong class="text-sm text-sky-deep">{{ order.reference }}</strong><StatusBadge :status="order.status" /></div>
         <div class="mt-3 flex items-center gap-2.5"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-sky-soft text-sky-deep"><ShoeIcon :size="18" /></span><span class="min-w-0"><strong class="block truncate text-navy">{{ order.cleaning_sessions[0]?.shoe?.display_name }}</strong><small class="block text-muted">{{ order.client_name }}</small><small class="block text-muted">{{ order.cleaning_sessions[0]?.tag?.label || 'Legacy — no tag' }} · {{ order.cleaning_sessions[0]?.service }}</small></span></div>
         <div class="mt-3 flex items-end justify-between gap-3 border-t border-line pt-3"><span class="text-xs text-muted">{{ dateTime(order.received_at) }}</span><span class="text-right"><strong class="block text-sm text-navy">{{ money(order.total) }}</strong><small class="text-muted">{{ money(order.balance) }} due</small></span></div>
       </RouterLink>
     </section>
-    <section class="data-panel mt-6 hidden overflow-x-auto md:block">
+    <section class="data-panel mt-6 hidden overflow-x-auto lg:block">
       <table class="data-table min-w-[900px]">
         <thead><tr><th>Order</th><th>Client</th><th>Footwear</th><th>Received</th><th>Stage</th><th class="text-right">Value</th></tr></thead>
         <tbody>

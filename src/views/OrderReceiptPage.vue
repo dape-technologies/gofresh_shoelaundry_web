@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { PhArrowLeft as ArrowIcon, PhPrinter as PrinterIcon } from '@phosphor-icons/vue'
+import ThermalReceipt from '../components/ThermalReceipt.vue'
 import BrandLogo from '../components/BrandLogo.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { api } from '../services/api'
@@ -10,6 +11,7 @@ import { dateTime, money } from '../lib/format'
 const route = useRoute()
 const order = ref(null)
 const error = ref('')
+const format = ref('thermal')
 const printReceipt = () => window.print()
 
 onMounted(async () => {
@@ -19,12 +21,18 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="receipt-screen min-h-screen bg-canvas px-4 py-8 text-ink">
-    <div class="receipt-actions mx-auto mb-4 flex max-w-3xl items-center justify-between gap-3">
+  <main id="main-content" :class="format" class="receipt-screen min-h-screen bg-canvas px-4 py-8 text-ink">
+    <div class="receipt-actions mx-auto mb-4 flex max-w-3xl flex-wrap items-center gap-3">
       <RouterLink :to="`/orders/${route.params.id}`" class="button-secondary"><ArrowIcon :size="17" /> Back to order</RouterLink>
-      <button class="button-primary" type="button" :disabled="!order" @click="printReceipt"><PrinterIcon :size="17" /> Print / Save PDF</button>
+      <div class="flex rounded-xl border border-line bg-white p-1 sm:ml-auto" role="group" aria-label="Paper format">
+        <button v-for="option in ['thermal', 'a4']" :key="option" type="button"
+          class="min-h-11 rounded-lg px-3 text-sm font-bold" :class="format === option ? 'bg-sky-soft text-navy' : 'text-muted'"
+          :aria-pressed="format === option" @click="format = option">{{ option === 'thermal' ? '80 mm' : 'A4 / PDF' }}</button>
+      </div>
+      <button class="button-primary" type="button" :disabled="!order" @click="printReceipt"><PrinterIcon :size="17" /> Print receipt</button>
     </div>
     <div v-if="error" class="alert-error mx-auto max-w-3xl">{{ error }}</div>
+    <ThermalReceipt v-else-if="order && format === 'thermal'" :order="order" />
     <article v-else-if="order" class="receipt mx-auto max-w-3xl bg-white p-7 shadow-sm sm:p-10">
       <header class="flex items-start justify-between gap-6 border-b-2 border-navy pb-6"><div><BrandLogo show-name /><p class="mt-5 text-xs font-bold tracking-[.15em] text-sky-deep">SERVICE RECEIPT</p><h1 class="mt-1 text-2xl font-bold text-navy">{{ order.reference }}</h1></div><div class="text-right"><StatusBadge :status="order.status" /><p class="mt-3 text-sm text-muted">{{ dateTime(order.received_at) }}</p></div></header>
 
@@ -43,9 +51,22 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.receipt { border: 1px solid var(--color-line); border-radius: 1rem; }
+.receipt { overflow-wrap: anywhere; border: 1px solid var(--color-line); border-radius: 1rem; }
 .receipt-label { color: var(--color-muted); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+@media screen and (max-width: 639px) {
+  .receipt-screen { padding: 12px 8px; }
+  .receipt-actions > a { width: 100%; }
+  .receipt-actions { gap: 6px; justify-content: space-between; }
+  .receipt-actions button { padding-inline: 8px; }
+  .receipt { padding: 12px; }
+  .receipt header { flex-wrap: wrap; }
+  .receipt table { table-layout: fixed; font-size: 12px; }
+  .receipt th, .receipt td { padding: 4px; }
+}
 @media print {
+  .thermal { page: thermal; }
+  .a4 { page: receiptA4; }
+  .receipt tr, .receipt dl, .receipt footer { break-inside: avoid; }
   :global(body) { background: white !important; }
   .receipt-screen { min-height: auto; padding: 0; background: white; }
   .receipt-actions { display: none; }
